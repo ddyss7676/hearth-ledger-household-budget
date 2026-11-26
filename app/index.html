@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hearth Ledger — Household Budget</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#/overview" aria-label="Hearth Ledger home">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-text">Hearth Ledger</span>
+  </a>
+  <nav class="mainnav" aria-label="Main">
+    <a href="#/overview" data-route="overview">Overview</a>
+    <a href="#/budget" data-route="budget">Budget</a>
+    <a href="#/transactions" data-route="transactions">Transactions</a>
+    <a href="#/bills" data-route="bills">Bills</a>
+    <a href="#/goals" data-route="goals">Goals</a>
+    <a href="#/reports" data-route="reports">Reports</a>
+    <a href="#/help" data-route="help">Help</a>
+  </nav>
+  <div class="month-chip" id="monthChip">November 2026</div>
+</header>
+
+<main id="view" class="view" tabindex="-1"></main>
+
+<footer class="foot">
+  <p>Hearth Ledger runs entirely from its own files. The Hartley household figures are sample data you can edit, delete, or reset.</p>
+</footer>
+
+<div class="modal-backdrop" id="modalBackdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h2 id="modalTitle">Edit</h2>
+      <button type="button" class="icon-btn" id="modalClose" aria-label="Close">×</button>
+    </div>
+    <form id="modalForm" class="modal-form"></form>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>
