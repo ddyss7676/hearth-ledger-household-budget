@@ -95,3 +95,63 @@ export function prettyDate(iso) {
   const d = new Date(iso + 'T00:00:00');
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
+
+export const MONTH_DAYS = 30;
+export const DAY_OF_MONTH = 26;
+
+export function paceFraction() {
+  return DAY_OF_MONTH / MONTH_DAYS;
+}
+
+export function billsDueByMonthEnd() {
+  return state.bills
+    .filter((b) => !b.paid && b.due <= '2026-11-30')
+    .reduce((sum, b) => sum + b.amount, 0);
+}
+
+export function safeToSpendPerDay() {
+  const daysLeft = MONTH_DAYS - DAY_OF_MONTH + 1;
+  const free = totalIncome() - totalSpent() - totalContributions() - billsDueByMonthEnd();
+  return { perDay: Math.max(free, 0) / daysLeft, free, daysLeft };
+}
+
+export function savingsRate() {
+  const income = totalIncome();
+  return income > 0 ? (totalContributions() / income) * 100 : 0;
+}
+
+export function runningBalances() {
+  const ordered = monthTransactions().slice().sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+  // Goal contributions leave checking at the start of the month, so the
+  // running balance ends exactly at checkingBalance().
+  let balance = state.openingChecking - totalContributions();
+  const out = {};
+  for (const t of ordered) {
+    balance += t.kind === 'income' ? t.amount : -t.amount;
+    out[t.id] = balance;
+  }
+  return out;
+}
+
+export function weeklySpend() {
+  const weeks = [
+    { label: 'Nov 1–7', spent: 0 },
+    { label: 'Nov 8–14', spent: 0 },
+    { label: 'Nov 15–21', spent: 0 },
+    { label: 'Nov 22–26', spent: 0 },
+  ];
+  for (const t of monthTransactions()) {
+    if (t.kind !== 'expense') continue;
+    const day = Number(t.date.slice(8, 10));
+    const idx = day <= 7 ? 0 : day <= 14 ? 1 : day <= 21 ? 2 : 3;
+    weeks[idx].spent += t.amount;
+  }
+  return weeks;
+}
+
+export function categoryPace(categoryId) {
+  const planned = state.budgets[categoryId] || 0;
+  const used = spentByCategory()[categoryId] || 0;
+  const expected = planned * paceFraction();
+  return { used, planned, expected, ahead: used - expected };
+}

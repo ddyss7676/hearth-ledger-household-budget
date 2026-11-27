@@ -3,7 +3,7 @@
 import { CATEGORIES, TODAY } from './data.js';
 import { state, resetState, nextId, esc, categoryById } from './state.js';
 import {
-  DEFAULT_DRAFT, txFilter, overviewView, budgetView, transactionsView,
+  txFilter, overviewView, budgetView, transactionsView,
   billsView, goalsView, reportsView, helpView,
 } from './views.js';
 
@@ -21,17 +21,12 @@ function currentRoute() {
   return ['overview', 'budget', 'transactions', 'bills', 'goals', 'reports', 'help'].includes(hash) ? hash : 'overview';
 }
 
-function draftChoice() {
-  const param = new URLSearchParams(location.search).get('draft');
-  return ['a', 'b', 'c'].includes(param) ? param : DEFAULT_DRAFT;
-}
-
 function render() {
   const route = currentRoute();
   document.querySelectorAll('.mainnav a').forEach((a) => {
     a.classList.toggle('active', a.dataset.route === route);
   });
-  if (route === 'overview') view.innerHTML = overviewView(draftChoice());
+  if (route === 'overview') view.innerHTML = overviewView();
   else if (route === 'budget') view.innerHTML = budgetView();
   else if (route === 'transactions') view.innerHTML = transactionsView();
   else if (route === 'bills') view.innerHTML = billsView();
@@ -141,6 +136,18 @@ function contributeForm(goal) {
 
 function wireViewControls(route) {
   if (route === 'transactions') {
+    document.getElementById('quickAdd').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const amount = Math.round(parseFloat(form.amount.value) * 100) / 100;
+      if (!form.label.value.trim() || !(amount > 0) || !form.date.value) return;
+      state.transactions.push({
+        id: nextId('t'), date: form.date.value, kind: 'expense',
+        category: form.category.value, label: form.label.value.trim(), amount,
+      });
+      showToast('Transaction added');
+      render();
+    });
     document.getElementById('txCategory').addEventListener('change', (e) => { txFilter.category = e.target.value; render(); });
     document.getElementById('txKind').addEventListener('change', (e) => { txFilter.kind = e.target.value; render(); });
     document.getElementById('txQuery').addEventListener('input', (e) => {
